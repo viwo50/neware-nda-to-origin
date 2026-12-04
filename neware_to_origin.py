@@ -14,6 +14,8 @@ import subprocess
 import sys
 
 
+PROGRAM_DIR = Path(__file__).resolve().parent
+
 # 59 字节记录包含工步时间（s）、电压（0.1 mV）和按设备分辨率编码的容量。
 RECORD = struct.Struct("<BIIBBii12xq20x")
 ACTIVATION_CYCLES = (1, 3, 5)
@@ -317,7 +319,7 @@ def convert_file(nda, output, *, csv_output=False, **options):
 def main():
     parser = argparse.ArgumentParser(description="将本实验工步的新威 NDA v8 转为 Origin A–K 工作表。")
     parser.add_argument("nda", type=Path, help="输入 NDA 文件")
-    parser.add_argument("-o", "--output", type=Path, help="输出文件路径，默认保存在当前目录")
+    parser.add_argument("-o", "--output", type=Path, help="输出文件路径，默认保存在程序所在目录")
     parser.add_argument("--csv", action="store_true", help="输出可导入 Origin 的 CSV，无需安装 Origin")
     parser.add_argument("--mass-mg", type=float, help="覆盖 NDA 中记录的活性物质质量（mg）")
     parser.add_argument("--sample-name", help="覆盖 NDA 批号，用作 Origin 的放电比容量列注释")
@@ -327,7 +329,7 @@ def main():
                         metavar=("CC", "CV", "DISCHARGE"), help="循环恒流充电、恒压充电和放电工步，默认 8 9 11")
     args = parser.parse_args()
     suffix = ".csv" if args.csv else ".opju"
-    path = (args.output or Path(args.nda.stem + "_GCD" + suffix)).resolve()
+    path = (args.output or PROGRAM_DIR / (args.nda.stem + "_GCD" + suffix)).resolve()
     try:
         mass, sample_name, cycle_count, incomplete = convert_file(
             args.nda, path, mass_mg=args.mass_mg, sample_name=args.sample_name,

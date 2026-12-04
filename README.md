@@ -1,6 +1,6 @@
 # Neware NDA to Origin
 
-将新威电池测试系统的 GCD 数据（`.nda`）整理成 Origin 项目（`.opju`），用于绘制活化曲线、循环比容量、库仑效率和容量保持率。批量转换时，每份 NDA 对应同一工作簿中的一张表，表名取自 NDA 批号。**在origin中利用模板可直接批量绘图，方便调整绘图细节，同时留有原始数据备份。**
+将新威电池测试系统的 GCD 数据（`.nda`）整理成 Origin 项目（`.opju`），用于绘制活化曲线、循环比容量、库仑效率和容量保持率。批量转换时，每份 NDA 对应同一工作簿中的一张表，表名取自 NDA 批号。
 
 ## 运行环境
 
@@ -12,36 +12,21 @@
 
 ### 批量转换
 
-1. 下载并解压仓库源码，将三个程序文件放在同一目录。
+1. 下载并解压仓库源码，将 Python 脚本和 Windows 启动文件放在同一目录。
 2. 双击 `NDA批量转换.cmd`，点击 **选择 NDA 文件夹并转换**。
 3. 转换完成后点击 **打开 Origin 项目**。
 
-双击版处理所选目录顶层的 `.nda` 文件，项目保存在该目录的 `Origin_GCD` 子目录。相同批号的工作表按文件顺序加 `_2`、`_3` 等后缀。再次导出会为项目文件名加后缀，已有文件可以继续使用。
+双击版处理所选目录顶层的 `.nda` 文件，项目直接保存在程序所在目录。相同批号的工作表按文件顺序加 `_2`、`_3` 等后缀。再次导出会为项目文件名加后缀，已有文件可以继续使用。
 
 ### 批量转换含子目录的文件夹
 
-在脚本所在目录打开 PowerShell，将下面的 `D:\实验数据` 改为数据目录。该命令会递归查找所有层级里的 `.nda` 文件，并将成功读取的文件合并为一个项目。
-
-```powershell
-@'
-from pathlib import Path
-from queue import Queue
-from neware_batch_gui import convert_folder
-
-class Progress(Queue):
-    def put(self, event):
-        print(event, flush=True)
-        super().put(event)
-
-folder = Path(r"D:\实验数据")
-files = sorted(p for p in folder.rglob("*") if p.suffix.lower() == ".nda" and p.is_file())
-if not files:
-    raise SystemExit("没有找到 NDA 文件")
-convert_folder(folder, files, Progress())
-'@ | python -X utf8 -
-```
+双击 `NDA批量转换含子目录.cmd`，选择最外层的数据文件夹。程序会处理该文件夹及所有层级子文件夹里的 `.nda` 文件，合并为一个 Origin 项目，保存在程序所在目录。每份文件占一张表，重复批号自动加后缀。
 
 ### 单文件转换
+
+双击 `NDA单文件转换.cmd`，在 **保存格式** 中选择 **Origin 项目 (.opju)** 或 **CSV 文件 (.csv)**，然后选择一份 NDA。结果直接保存在程序所在目录，文件名带有 `_GCD`。转换完毕后，可直接打开输出文件。
+
+### 命令行单文件转换
 
 在脚本所在目录打开 PowerShell。输入和输出路径包含空格时，保留双引号。
 
@@ -57,7 +42,7 @@ python -X utf8 .\neware_to_origin.py "D:\实验数据\样品.nda" --csv -o "D:\�
 
 | 可选参数 | 用途 |
 | --- | --- |
-| `-o PATH` | 指定新的输出文件路径。省略时保存到当前目录。 |
+| `-o PATH` | 指定新的输出文件路径。省略时保存到程序所在目录。 |
 | `--mass-mg 2.205` | 手动指定活性物质质量，单位为 mg。 |
 | `--sample-name 样品名` | 手动指定样品名，用于工作表名和放电列注释。 |
 | `--activation-steps 3 5` | 指定活化充电、放电工步编号。 |
@@ -89,3 +74,5 @@ python -X utf8 .\neware_to_origin.py "D:\实验数据\样品.nda" --csv -o "D:\�
 | [neware_to_origin.py](neware_to_origin.py) | NDA 解析、数据提取和单文件转换 |
 | [neware_batch_gui.py](neware_batch_gui.py) | 批量处理和图形界面 |
 | [NDA批量转换.cmd](NDA批量转换.cmd) | Windows 双击入口 |
+| [NDA批量转换含子目录.cmd](NDA批量转换含子目录.cmd) | 递归批量转换的 Windows 双击入口 |
+| [NDA单文件转换.cmd](NDA单文件转换.cmd) | 单文件转换的 Windows 双击入口 |
